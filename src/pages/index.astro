@@ -1,0 +1,110 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import halls from "../data/services.json";
+import "../styles/site.css";
+const b = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const soon = "Розділ у розробці";
+const tel = "tel:+380631010203", tel2 = "tel:+380971010233";
+const ig = "https://www.instagram.com/lesanges.beautyhall/", fb = "https://www.facebook.com/LesAnges.BeautyHall";
+const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Les Anges, проспект Свободи, 31, Львів");
+const money = (v: string) => v.replace(/\d{4,}/g, (d) => d.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0")) + (v.includes("€") ? "" : "\u00A0грн");
+// five services per arch that can be added to the visit
+const pick: Record<string, string[]> = {
+  nails: ["Манікюр, покриття і зняття разом", "Комбінований апаратний", "Покриття гель-лаком", "Педикюр", "Чоловічий манікюр"],
+  hair: ["Стрижка жіноча", "Укладка жіноча", "Фарбування", "Зачіски", "Стрижка"],
+  brows: ["Корекція брів", "Корекція та фарба або хна", "Ламінування вій, верх", "Нарощення вій, класика", "Чоловіча корекція брів"],
+  makeup: ["Денний макіяж", "Вечірній макіяж", "Nude / Baby face", "Пучки вій", "Урок самомакіяжу"],
+  face: ["Ультразвукова чистка обличчя", "Комбінована чистка", "Пілінг саліциловий", "Альгінатна маска", "Дарсонвалізація"],
+  massage: ["Загальний, до 60 хв", "Спина та комірцева зона, 30 хв", "Обличчя, 25 хв", "Ноги, 30 хв", "Лімфодренажний, 60 хв"],
+  smooth: ["Ніжки повністю", "Бікіні глибоке", "Під пахвами", "Спина, чоловіки", "Під пахвами, чоловіки"],
+};
+const label: Record<string, string> = { "Комбінований апаратний": "Манікюр комбінований", "Стрижка": "Стрижка чоловіча", "Зачіски": "Зачіска", "Загальний, до 60 хв": "Масаж загальний, до 60 хв", "Спина та комірцева зона, 30 хв": "Масаж спини й комірцевої зони, 30 хв", "Обличчя, 25 хв": "Масаж обличчя, 25 хв", "Ноги, 30 хв": "Масаж ніг, 30 хв", "Лімфодренажний, 60 хв": "Масаж лімфодренажний, 60 хв", "Ніжки повністю": "Депіляція ніг повністю", "Бікіні глибоке": "Депіляція бікіні, глибоке", "Під пахвами": "Депіляція під пахвами", "Спина, чоловіки": "Депіляція спини, чоловіки", "Під пахвами, чоловіки": "Депіляція під пахвами, чоловіки" };
+const num = (v: string) => parseInt(v.replace(/\D*(\d+).*/, "$1"), 10);
+const doors = halls.map((h) => {
+  const all = h.groups.flatMap((g) => g.items);
+  return { id: h.id, name: h.name, items: pick[h.id].map((n, i) => { const it = all.find((x) => x[0] === n); if (!it) throw new Error(n); return { key: `${h.id}-${i}`, name: label[n] ?? n, price: it[1], sum: num(it[1]), open: /від|–/.test(it[1]) }; }) };
+});
+const sets = [
+  { name: "Раз на місяць", keys: "nails-0,brows-1" },
+  { name: "Перед святом", keys: "nails-0,hair-3,makeup-1" },
+  { name: "Для нього", keys: "hair-4,nails-4,brows-4" },
+];
+const total = halls.reduce((s, h) => s + h.groups.reduce((a, g) => a + g.items.length, 0), 0);
+const works = [
+  ["hair-04", "Довге рівне русяве волосся, вигляд зі спини", "Волосся"], ["mani-05", "Манікюр: бузкові нігті з жовтим малюнком", "Нігті"], ["lash-02", "Нарощені вії, зелене око великим планом", "Вії"],
+  ["hair-12", "Русяве каре з яскраво-синім прихованим пасмом", "Волосся"], ["mani-08", "Манікюр, робота салону", "Нігті"], ["hair-09", "Біляве волосся, заплетене в косу", "Волосся"],
+  ["lash-08", "Рожеві кольорові вії великим планом", "Вії"], ["hair-15", "Зелене каре, вигляд збоку", "Волосся"], ["mani-15", "Манікюр, робота салону", "Нігті"], ["hair-13", "Довге платинове волосся, вигляд зі спини", "Волосся"],
+];
+const ld = { "@context": "https://schema.org", "@type": "BeautySalon", name: "Les Anges", telephone: ["+380631010203", "+380971010233"], address: { "@type": "PostalAddress", streetAddress: "проспект Свободи, 31", addressLocality: "Львів", postalCode: "79000", addressCountry: "UA" }, openingHours: "Mo-Su 10:00-20:00", sameAs: [ig, fb] };
+---
+<Base lang="uk" title="Салон краси у центрі Львова | Les Anges" description="Манікюр, волосся, брови й вії, макіяж, обличчя, масаж і депіляція на проспекті Свободи, 31. Склади свій візит, побач суму й запишись телефоном.">
+  <Fragment slot="head">
+    <link rel="icon" href={`${b}favicon.png`} />
+    <link rel="preload" href={`${b}fonts/forum-cyrillic.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}fonts/commissioner-cyrillic.woff2`} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+  <header class="top" slot="header">
+    <a class="top__logo" href="#top"><span>Les Anges</span><i>салон краси</i></a>
+    <nav class="top__nav" aria-label="Головне меню"><a href="#price">Ціни</a><a href="#works">Роботи</a><a href="#rules">Правила</a><a href="#visit">Адреса</a><FutureLink note={soon}>Майстри</FutureLink></nav>
+    <a class="top__tel" href={tel}>063 101 02 03</a>
+  </header>
+
+  <Section id="hero" class="hero" rec="R-001,R-004">
+    <div class="hero__head">
+      <h1>Салон краси у&nbsp;Львові: сім залів за&nbsp;один візит</h1>
+      <p class="lead">Відчини арку, додай послуги та побач суму. Перший візит дешевший на 5%.</p>
+    </div>
+    <div class="arcade" role="tablist" aria-label="Напрямки салону">
+      {doors.map((d, i) => <button type="button" role="tab" class="arch" id={`t-${d.id}`} aria-controls={`p-${d.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} style={`--i:${i}`}>
+        <span class="arch__door"><span class="arch__art" style={`--art:url(${b}img/art-${d.id}.webp)`}></span></span><span class="arch__name">{d.name}</span><b class="arch__n" hidden></b></button>)}
+    </div>
+    <div class="plan">
+      <div class="plan__list">
+        {doors.map((d, i) => <div role="tabpanel" id={`p-${d.id}`} aria-labelledby={`t-${d.id}`} hidden={i > 0}>
+          <ul>{d.items.map((s) => <li><button type="button" class="add" aria-pressed="false" data-key={s.key} data-sum={s.sum} data-open={s.open ? "1" : "0"} data-price={money(s.price)}><span class="add__name">{s.name}</span><span class="add__price">{money(s.price)}</span><span class="add__mark" aria-hidden="true"></span></button></li>)}</ul>
+        </div>)}
+      </div>
+      <aside class="bill" aria-label="Твій візит">
+        <h2 class="bill__title">Твій візит</h2>
+        <div class="bill__empty"><p>Додай послуги зі списку або почни з готового візиту:</p><div class="sets">{sets.map((s) => <button type="button" data-set={s.keys}>{s.name}</button>)}</div></div>
+        <ul class="bill__items"></ul>
+        <div class="bill__sum" hidden><p><span>Разом</span><s></s></p><p class="bill__total"><span>Перший візит, −5%</span><output aria-live="polite"></output></p><p class="bill__note" hidden>Є послуги з ціною «від»: точну суму скаже салон.</p></div>
+        <a class="btn" href={tel}>Записатися: 063&nbsp;101&nbsp;02&nbsp;03</a>
+        <button type="button" class="bill__clear" hidden>Очистити</button>
+      </aside>
+    </div>
+  </Section>
+
+  <Section id="price" class="price" rec="R-002">
+    <div class="price__head"><h2>Увесь прайс: {total} позиції</h2><p>Ціни з прайсів салону. Під час запису уточни чинну ціну.</p></div>
+    <div class="price__list">{halls.map((h, i) => <details open={i === 0} name="hall"><summary><span>{h.name}</span><em>{h.groups.reduce((a, g) => a + g.items.length, 0)}</em></summary>
+      <div class="cols">{h.groups.map((g) => <div class="group"><h3>{g.t}</h3><dl>{g.items.map(([n, p]) => <div><dt>{n}</dt><dd>{money(p)}</dd></div>)}</dl></div>)}</div></details>)}</div>
+  </Section>
+
+  <Section id="works" class="works" rec="R-003">
+    <div class="works__head"><h2>Роботи майстрів салону</h2><p><a href={ig} rel="noopener">Instagram салону</a></p></div>
+    <div class="wall">{works.map(([k, alt, c], i) => <figure data-reveal class={`w${i}`}><img src={`${b}img/${k}-800.webp`} srcset={`${b}img/${k}-400.webp 400w, ${b}img/${k}-800.webp 800w`} sizes="(min-width: 900px) 20vw, 46vw" width="800" height={k === "lash-08" ? 800 : 1000} alt={alt} loading="lazy" /><figcaption>{c}</figcaption></figure>)}</div>
+  </Section>
+
+  <Section id="rules" class="rules" rec="R-005">
+    <img class="rules__img" src={`${b}img/hall-1400.webp`} srcset={`${b}img/hall-700.webp 700w, ${b}img/hall-1400.webp 1400w`} sizes="(min-width: 900px) 55vw, 100vw" width="1400" height="959" alt="Хол салону: коралові крила на стіні, вітраж, сині оксамитові крісла" loading="lazy" />
+    <div class="rules__text"><h2>Як тут працюють</h2>
+      <dl><div><dt>4 етапи</dt><dd>стерилізації інструментів після кожного використання</dd></div>
+        <div><dt>4 руки</dt><dd>зачіска й макіяж або манікюр і педикюр одночасно. Манікюр із педикюром тривають 1,5–2 години</dd></div>
+        <div><dt>Окремий зал</dt><dd>для чоловічої депіляції</dd></div>
+        <div><dt>−5%</dt><dd>на будь-яку послугу під час першого візиту</dd></div></dl></div>
+  </Section>
+
+  <Section id="visit" class="visit" rec="R-006">
+    <h2>Проспект Свободи,&nbsp;31, біля&nbsp;Оперного</h2>
+    <div class="visit__row"><p class="tels"><a href={tel}>063 101 02 03</a><span class="visually-hidden"> або </span><a href={tel2}>097 101 02 33</a></p>
+      <dl class="hours"><div><dt>Щодня</dt><dd>10:00–20:00</dd></div><div><dt>Пошта</dt><dd><a href="mailto:lesanges.beautyhall@gmail.com">lesanges.beautyhall@gmail.com</a></dd></div></dl>
+      <a class="btn btn--white" href={map} rel="noopener">Прокласти маршрут</a></div>
+  </Section>
+  <footer class="foot" slot="footer"><p>Les Anges, Львів</p><p><a href={ig} rel="noopener">Instagram</a><a href={fb} rel="noopener">Facebook</a><FutureLink note={soon}>Політика конфіденційності</FutureLink></p></footer>
+  <a class="callbar" slot="footer" href={tel}><span>Записатися</span><b></b></a>
+  <script src="../scripts/home.ts"></script>
+</Base>

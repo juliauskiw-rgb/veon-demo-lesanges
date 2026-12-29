@@ -1,0 +1,25 @@
+/* Hallmark · shape: seven arches, one bill · genre: editorial · theme: custom · job: call · idea: "План візиту" · vibe: "анфілада, синій малюнок, точна сума"
+ * paper: #EEF1F7 · accent: #C93E26 · display: Forum · body: Commissioner · hero: сім арок із послугами й рахунок візиту · nav: рядок якорів і телефон · footer: адреса і графік · imagery: client photos of real work, line art from the salon price sheets · signature: анфілада арок
+ * axes: light/roman-serif/cobalt · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V4 · weakest: H, у першому екрані дві дії, тому дзвінок єдиний кораловий */
+:root {
+  --color-bg: #EEF1F7;
+  --color-text: #0E1E44;
+  --color-blue: #12459B;
+  --color-accent: #C93E26;
+  --color-accent-deep: #A93019;
+  --color-accent-ink: #FFFFFF;
+  --color-white: #FFFFFF;
+  --muted: #4C5878;
+  --muted-dark: #B9C4DE;
+  --line: rgb(14 30 68 / .2);
+  --line-dark: rgb(255 255 255 / .24);
+  --font-display: "Forum", "Forum Fallback", Georgia, serif;
+  --font-body: "Commissioner", "Commissioner Fallback", system-ui, sans-serif;
+  --radius: 0px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 600ms;
+  --space: clamp(1.25rem, .5rem + 3.2vw, 4rem);
+  --container: 1440px;
+  --header-h: 76px;
+}
